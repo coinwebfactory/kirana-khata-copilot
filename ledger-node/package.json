@@ -1,0 +1,10 @@
+{
+  "name": "khata-ledger",
+  "version": "1.0.0",
+  "description": "Kirana Khata ledger: payments, khata dues, summaries. Exposed via Graftcode.",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "@graft/pypi-khata-risk": "^1.0.0"
+  }
+}

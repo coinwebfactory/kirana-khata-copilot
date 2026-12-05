@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kirana Khata Copilot</title>
+<style>
+:root{--b:#00baf2;--d:#002e6e;--bg:#f4f8fb;--r:#e5484d;--a:#f5a524;--g:#30a46c}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:#1a2b3c}
+header{background:var(--d);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center}
+header b{color:var(--b)}header small{opacity:.75}
+main{max-width:1100px;margin:auto;padding:18px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px #0001}.wide{grid-column:1/-1}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px #0001}
+.kpi div{font-size:24px;font-weight:700;color:var(--d)}.kpi span{font-size:12px;color:#678}
+h3{margin:0 0 10px;font-size:15px;color:var(--d)}form{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{padding:8px 10px;border:1px solid #cdd8e2;border-radius:8px;font:inherit}input{flex:1;min-width:90px}
+button{background:var(--b);border:0;color:#fff;cursor:pointer;font-weight:600}button.ghost{background:#e8f6fd;color:var(--d)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid #eef2f5;text-align:left}
+.pill{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}.HIGH,.hi{background:var(--r)}.MEDIUM,.mid{background:var(--a)}.LOW,.lo{background:var(--g)}
+.eng{font-size:11px;color:#89a}#log{font:12px ui-monospace,monospace;background:#0b1e33;color:#9fe;border-radius:8px;padding:10px;height:120px;overflow:auto;white-space:pre-wrap}
+@media(max-width:800px){main{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><div><b>Kirana Khata</b> Copilot <small>— no REST APIs, powered by Graftcode</small></div><button class="ghost" id="seed">Load demo data</button></header>
+<main>
+  <div class="kpis wide"><div class="kpi"><span>Collected today</span><div id="k1">–</div></div><div class="kpi"><span>Payments today</span><div id="k2">–</div></div>
+  <div class="kpi"><span>Khata outstanding</span><div id="k3">–</div></div><div class="kpi"><span>Flagged (risk ≥ 50)</span><div id="k4">–</div></div></div>
+  <div class="card"><h3>Receive payment</h3><form id="pay"><input name="c" placeholder="Customer" required><input name="a" type="number" placeholder="₹ Amount" required>
+    <select name="m"><option>UPI</option><option>Cash</option><option>Card</option></select><button>Record</button></form><p id="payres" class="eng"></p></div>
+  <div class="card"><h3>Give on khata (credit)</h3><form id="due"><input name="c" placeholder="Customer" required><input name="a" type="number" placeholder="₹ Amount" required>
+    <input name="n" placeholder="Items"><button>Add due</button></form></div>
+  <div class="card"><h3>Recent payments</h3><table><thead><tr><th>Customer</th><th>₹</th><th>Mode</th><th>Risk</th></tr></thead><tbody id="pays"></tbody></table></div>
+  <div class="card"><h3>Who owes me? <span class="eng">default risk from Python engine</span></h3><table><thead><tr><th>Customer</th><th>₹ Owes</th><th>Days</th><th>Risk</th><th></th></tr></thead><tbody id="dues"></tbody></table></div>
+  <div class="card wide"><h3>Graft call log <span class="eng">(each line = a direct method call over Graftcode, no HTTP endpoint)</span></h3><div id="log"></div></div>
+</main>
+<script type="module" src="/src/main.js"></script></body></html>

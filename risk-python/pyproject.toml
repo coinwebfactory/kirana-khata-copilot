@@ -1,0 +1,5 @@
+[project]
+name = "khata-risk"
+version = "1.0.0"
+description = "Risk & insights engine for Kirana Khata Copilot"
+requires-python = ">=3.10"

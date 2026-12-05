@@ -1,0 +1,8 @@
+.env
+*.env
+node_modules/
+data.json
+dist/
+__pycache__/
+.graft/
+*.log
