@@ -68,12 +68,37 @@ const words = (n) => { n = Math.round(n); const l = Math.floor(n / 1e5), h = Mat
 const spoken = (t) => t.replace(/upi:\/\/\S+/g, "").replace(/(?:Rs|₹)\s?([\d,]+)/g, (_, n) => `${words(+n.replace(/,/g, ""))} rupaye`)
   .replace(/(\d+)\/100/g, "$1").replace(/\(([^)]*)\)/g, ", $1,").replace(/;/g, ".").replace(/\bdin\b/g, "din");
 let voiceOn = localStorage.getItem("voice") !== "off";
-const pickVoice = () => speechSynthesis.getVoices().find((v) => v.lang === "hi-IN") || speechSynthesis.getVoices().find((v) => /hindi|india/i.test(v.name + v.lang));
+// Hinglish -> Devanagari so Hindi voices speak real Hindi (reply vocabulary is template-based, so a small dictionary covers it)
+const HI_PHRASES = [[/Over recommended khata limit of/gi, "सुझाई गई खाता सीमा से ज़्यादा,"], [/recommended khata limit/gi, "सुझाई गई खाता सीमा"], [/credit score/gi, "क्रेडिट स्कोर"],
+  [/suspicious payments?/gi, "संदिग्ध पेमेंट"], [/Samajh nahi aaya/gi, "समझ नहीं आया"], [/Sharma Kirana Store/gi, "शर्मा किराना स्टोर"], [/Paytm UPI/gi, "पेटीएम यू पी आई"], [/Try:.*$/i, "दोबारा बोलिए।"]];
+const HI = { aaj: "आज", payments: "पेमेंट", payment: "पेमेंट", se: "से", collection: "कलेक्शन", hua: "हुआ", suspicious: "संदिग्ध", bazaar: "बाज़ार", mein: "में", udhaar: "उधार", baaki: "बाकी", hai: "है",
+  ke: "के", khate: "खाते", likh: "लिख", diya: "दिया", warning: "चेतावनी", mila: "मिला", risk: "रिस्क", din: "दिन", grade: "ग्रेड", agle: "अगले", ka: "का", anumaan: "अनुमान", namaste: "नमस्ते", ji: "जी",
+  aapka: "आपका", khata: "खाता", balance: "बैलेंस", pending: "बाकी", karein: "करें", pay: "पे", dhanyavaad: "धन्यवाद", savdhaan: "सावधान", sandigdh: "संदिग्ध", aaya: "आया", kisi: "किसी", koi: "कोई", nahi: "नहीं",
+  paisa: "पैसा", lakh: "लाख", hazaar: "हज़ार", rupaye: "रुपये", zero: "शून्य", munim: "मुनीम", haazir: "हाज़िर", upi: "यू पी आई", cash: "कैश", card: "कार्ड", looks: "", normal: "सामान्य", local: "लोकल", rule: "नियम",
+  "high-value": "बड़ी रकम", odd: "अजीब", hour: "समय", velocity: "तेज़ी", new: "नया", payer: "ग्राहक", shop: "दुकान", average: "औसत", ticket: "बिल", just: "", under: "थोड़ा कम,", reporting: "रिपोर्टिंग", threshold: "सीमा",
+  structuring: "", large: "बड़ी", round: "गोल", amount: "रकम", sab: "सब", hisaab: "हिसाब", barabar: "बराबर",
+  ramesh: "रमेश", sunita: "सुनीता", imran: "इमरान", priya: "प्रिया", gupta: "गुप्ता", anil: "अनिल", arjun: "अर्जुन", meena: "मीना", kabir: "कबीर", unknown: "अनजान", testwala: "टेस्टवाला" };
+const toHindi = (t) => { HI_PHRASES.forEach(([re, h]) => (t = t.replace(re, h))); return t.replace(/[A-Za-z][A-Za-z-]*/g, (w) => (HI[w.toLowerCase()] ?? w)).replace(/\bx\b/gi, "गुना"); };
+// best Indian voice first: Edge natural (Swara/Madhur), Chrome "Google हिन्दी", then Indian-English natural voices. Never a US voice.
+const RANK = [(v) => /Swara/i.test(v.name), (v) => /Madhur/i.test(v.name), (v) => /Google/.test(v.name) && /^hi/i.test(v.lang), (v) => /^hi/i.test(v.lang),
+  (v) => /Neerja/i.test(v.name), (v) => /Prabhat/i.test(v.name), (v) => /en[-_]IN/i.test(v.lang)];
+const indianVoices = () => (window.speechSynthesis ? speechSynthesis.getVoices().filter((v) => /^(hi|en)[-_]IN/i.test(v.lang) || /^hi/i.test(v.lang)) : []);
+let chosen = null;
+function loadVoices() {
+  const vs = indianVoices(), saved = localStorage.getItem("voiceName");
+  chosen = vs.find((v) => v.name === saved) || RANK.map((f) => vs.find(f)).find(Boolean) || null;
+  $("#voicepick").innerHTML = vs.length ? vs.sort((a, b) => RANK.findIndex((f) => f(a)) - RANK.findIndex((f) => f(b))).map((v) => `<option ${v === chosen ? "selected" : ""}>${esc(v.name)}</option>`).join("") : `<option>No Indian voice found</option>`;
+  $("#voicehint").textContent = vs.length ? "" : "Open this page in Microsoft Edge (Swara / Madhur) or Chrome (Google हिन्दी) for an Indian voice.";
+}
+if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
+$("#voicepick").onchange = (e) => { chosen = indianVoices().find((v) => v.name === e.target.value) || null; localStorage.setItem("voiceName", chosen?.name || ""); speak("Namaste! Munim ji haazir hai."); };
 function speak(t) {
-  if (!voiceOn || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(spoken(t)); u.lang = "hi-IN"; u.rate = 0.95; const v = pickVoice(); if (v) u.voice = v;
+  if (!voiceOn || !window.speechSynthesis || !chosen) return; // no Indian voice -> stay silent rather than sound foreign
+  const hindi = /^hi/i.test(chosen.lang), u = new SpeechSynthesisUtterance(hindi ? toHindi(spoken(t)) : spoken(t));
+  u.voice = chosen; u.lang = chosen.lang; u.rate = hindi ? 1 : 0.95;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
+window.__hi = (t) => toHindi(spoken(t));
 window.speechSynthesis?.getVoices();
 $("#voice").onclick = () => { voiceOn = !voiceOn; localStorage.setItem("voice", voiceOn ? "on" : "off"); $("#voice").textContent = voiceOn ? "🔊" : "🔇"; $("#voice").classList.toggle("on", voiceOn); if (voiceOn) speak("Namaste! Munim ji haazir hai."); };
 $("#voice").textContent = voiceOn ? "🔊" : "🔇";
