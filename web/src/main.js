@@ -48,7 +48,7 @@ async function pollAlerts() {
     if (a.length) {
       if (lastAlert === 0) $("#alerts").innerHTML = "";
       a.forEach((x) => { lastAlert = Math.max(lastAlert, x.id); $("#alerts").insertAdjacentHTML("afterbegin", `<li>⚠️ ${esc(x.text)}<time>${new Date(x.at).toLocaleTimeString()}</time></li>`); });
-      speak(`Savdhaan! Sandigdh payment`);
+      speak(`Savdhaan! ${a.length} sandigdh payment aaya hai.`);
     }
   } catch {}
 }
@@ -62,12 +62,27 @@ async function ask(q) {
   say(r.reply, "bot", `intent: ${r.intent}${r.parsed?.customer ? " · " + r.parsed.customer : ""}${r.parsed?.amount ? " · ₹" + r.parsed.amount : ""} · ${r.engine}`);
   speak(r.reply.replace(/upi:\/\/\S+/, "")); refresh();
 }
-function speak(t) { if (!window.speechSynthesis || !$("#mic").dataset.voice) return; const u = new SpeechSynthesisUtterance(t); u.lang = "hi-IN"; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+// ---- Munim-ji's voice: Indian number words + Hindi voice ----
+const words = (n) => { n = Math.round(n); const l = Math.floor(n / 1e5), h = Math.floor((n % 1e5) / 1000), r = Math.round((n % 1000) / 10) * 10;
+  return [l && `${l} lakh`, h && `${h} hazaar`, r && `${r}`].filter(Boolean).join(" ") || "zero"; };
+const spoken = (t) => t.replace(/upi:\/\/\S+/g, "").replace(/(?:Rs|₹)\s?([\d,]+)/g, (_, n) => `${words(+n.replace(/,/g, ""))} rupaye`)
+  .replace(/(\d+)\/100/g, "$1").replace(/\(([^)]*)\)/g, ", $1,").replace(/;/g, ".").replace(/\bdin\b/g, "din");
+let voiceOn = localStorage.getItem("voice") !== "off";
+const pickVoice = () => speechSynthesis.getVoices().find((v) => v.lang === "hi-IN") || speechSynthesis.getVoices().find((v) => /hindi|india/i.test(v.name + v.lang));
+function speak(t) {
+  if (!voiceOn || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(spoken(t)); u.lang = "hi-IN"; u.rate = 0.95; const v = pickVoice(); if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+window.speechSynthesis?.getVoices();
+$("#voice").onclick = () => { voiceOn = !voiceOn; localStorage.setItem("voice", voiceOn ? "on" : "off"); $("#voice").textContent = voiceOn ? "🔊" : "🔇"; $("#voice").classList.toggle("on", voiceOn); if (voiceOn) speak("Namaste! Munim ji haazir hai."); };
+$("#voice").textContent = voiceOn ? "🔊" : "🔇";
+window.__spoken = spoken;
 $("#ask").onsubmit = (e) => { e.preventDefault(); ask($("#q").value); };
 document.querySelectorAll(".chips span").forEach((c) => (c.onclick = () => ask(c.textContent)));
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 $("#mic").onclick = () => {
-  if (!SR) return alert("Voice needs Chrome/Edge"); $("#mic").dataset.voice = 1;
+  if (!SR) return alert("Voice needs Chrome/Edge");
   const r = new SR(); r.lang = "hi-IN"; r.interimResults = false; $("#mic").classList.add("live");
   r.onresult = (e) => ask(e.results[0][0].transcript); r.onend = () => $("#mic").classList.remove("live"); r.start();
 };
