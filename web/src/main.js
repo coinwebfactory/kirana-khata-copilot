@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { Ledger } from "./graft.js";
+import { Ledger, GATEWAY } from "./graft.js";
 const $ = (s) => document.querySelector(s), inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
 const VPA = "htaylor@ptyes", SHOP = "Sharma Kirana Store";
 const log = (m) => { const l = $("#log"); l.textContent = `${new Date().toLocaleTimeString()}  ${m}\n` + l.textContent; };
@@ -95,4 +95,8 @@ $("#dues").onclick = async (e) => {
 };
 $("#seed").onclick = async () => { await g("seedDemo"); lastAlert = 0; $("#alerts").innerHTML = '<li class="empty">No alerts yet. Hit “Soundbox rush”.</li>'; refresh(); };
 $("#rush").onclick = async () => { $("#rush").disabled = true; const r = await J("simulateRush", 10); log(`Soundbox: ${r.count} payments, ${r.flagged} flagged`); $("#rush").disabled = false; refresh(); pollAlerts(); };
-refresh().catch((e) => log("ERROR " + e.message + " — is the ledger Gateway running (start.sh ledger)?"));
+refresh().catch((e) => {
+  log("ERROR " + e.message);
+  $(".ribbon").innerHTML = `<div class="offline">⚠️ Can't reach the Graftcode Gateway at <b>${esc(GATEWAY)}</b>. Start it with <code>./start.sh ledger</code>
+    and, if your browser asks, <b>allow local network access</b> for this site. Or point to another Gateway: <code>?gw=wss://your-host/ws</code></div>`;
+});
