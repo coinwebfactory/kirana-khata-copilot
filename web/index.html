@@ -1,33 +1,77 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kirana Khata Copilot</title>
-<style>
-:root{--b:#00baf2;--d:#002e6e;--bg:#f4f8fb;--r:#e5484d;--a:#f5a524;--g:#30a46c}
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:#1a2b3c}
-header{background:var(--d);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center}
-header b{color:var(--b)}header small{opacity:.75}
-main{max-width:1100px;margin:auto;padding:18px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
-.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px #0001}.wide{grid-column:1/-1}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px #0001}
-.kpi div{font-size:24px;font-weight:700;color:var(--d)}.kpi span{font-size:12px;color:#678}
-h3{margin:0 0 10px;font-size:15px;color:var(--d)}form{display:flex;gap:8px;flex-wrap:wrap}
-input,select,button{padding:8px 10px;border:1px solid #cdd8e2;border-radius:8px;font:inherit}input{flex:1;min-width:90px}
-button{background:var(--b);border:0;color:#fff;cursor:pointer;font-weight:600}button.ghost{background:#e8f6fd;color:var(--d)}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid #eef2f5;text-align:left}
-.pill{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}.HIGH,.hi{background:var(--r)}.MEDIUM,.mid{background:var(--a)}.LOW,.lo{background:var(--g)}
-.eng{font-size:11px;color:#89a}#log{font:12px ui-monospace,monospace;background:#0b1e33;color:#9fe;border-radius:8px;padding:10px;height:120px;overflow:auto;white-space:pre-wrap}
-@media(max-width:800px){main{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
-</style></head><body>
-<header><div><b>Kirana Khata</b> Copilot <small>— no REST APIs, powered by Graftcode</small></div><button class="ghost" id="seed">Load demo data</button></header>
+<title>Sharma Kirana Store · Khata Copilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head><body>
+<div class="awning"></div>
+<header class="sign">
+  <div class="brand"><div class="logo">🛒</div><div><h1>Sharma Kirana Store</h1><p>General &amp; Provision Store · आटा · दाल · चावल · तेल · Daily Needs</p></div></div>
+  <div class="hdr-right">
+    <div class="status"><span id="st-node" class="dot">Node ledger</span><span id="st-py" class="dot">Python AI</span><span class="dot on">MCP</span></div>
+    <button class="btn ghost" id="seed">↺ Load demo</button><button class="btn saffron" id="rush">🔊 Soundbox rush</button>
+  </div>
+</header>
+<div class="ribbon">Khata Copilot · <b>no REST APIs</b> — every box below talks through <b>Graftcode</b> grafts (JS → Node → Python, + MCP for AI agents)</div>
+
 <main>
-  <div class="kpis wide"><div class="kpi"><span>Collected today</span><div id="k1">–</div></div><div class="kpi"><span>Payments today</span><div id="k2">–</div></div>
-  <div class="kpi"><span>Khata outstanding</span><div id="k3">–</div></div><div class="kpi"><span>Flagged (risk ≥ 50)</span><div id="k4">–</div></div></div>
-  <div class="card"><h3>Receive payment</h3><form id="pay"><input name="c" placeholder="Customer" required><input name="a" type="number" placeholder="₹ Amount" required>
-    <select name="m"><option>UPI</option><option>Cash</option><option>Card</option></select><button>Record</button></form><p id="payres" class="eng"></p></div>
-  <div class="card"><h3>Give on khata (credit)</h3><form id="due"><input name="c" placeholder="Customer" required><input name="a" type="number" placeholder="₹ Amount" required>
-    <input name="n" placeholder="Items"><button>Add due</button></form></div>
-  <div class="card"><h3>Recent payments</h3><table><thead><tr><th>Customer</th><th>₹</th><th>Mode</th><th>Risk</th></tr></thead><tbody id="pays"></tbody></table></div>
-  <div class="card"><h3>Who owes me? <span class="eng">default risk from Python engine</span></h3><table><thead><tr><th>Customer</th><th>₹ Owes</th><th>Days</th><th>Risk</th><th></th></tr></thead><tbody id="dues"></tbody></table></div>
-  <div class="card wide"><h3>Graft call log <span class="eng">(each line = a direct method call over Graftcode, no HTTP endpoint)</span></h3><div id="log"></div></div>
+  <section class="kpis">
+    <div class="tag"><span>Aaj ka collection</span><b id="k1">–</b></div>
+    <div class="tag"><span>Payments today</span><b id="k2">–</b></div>
+    <div class="tag t-red"><span>Bazaar mein udhaar</span><b id="k3">–</b></div>
+    <div class="tag t-amber"><span>Fraud alerts today</span><b id="k4">–</b></div>
+    <div class="tag t-green"><span>Next 7 days (AI forecast)</span><b id="k5">–</b></div>
+  </section>
+
+  <section class="card copilot">
+    <h2>🧑‍💼 Munim-ji <small>— Hinglish copilot (Python NLP → Node ledger)</small></h2>
+    <div id="chat"><div class="msg bot">Namaste! Boliye ya likhiye — jaise <i>"Ramesh ko 500 ka udhaar diya"</i> ya <i>"aaj kitna collection hua"</i>.</div></div>
+    <form id="ask"><button type="button" id="mic" class="btn round" title="Speak (Hindi/English)">🎤</button><input id="q" placeholder="Type or speak… e.g. Sunita ne 300 cash diye" autocomplete="off"><button class="btn blue">Send</button></form>
+    <div class="chips"><span>aaj kitna collection hua</span><span>kis kis ka paisa baaki hai</span><span>Imran ka credit score</span><span>fraud dikhao</span><span>agle hafte ka forecast</span><span>Anil ko reminder bhejo</span></div>
+  </section>
+
+  <section class="card standee">
+    <div class="std-top">Paytm <span>UPI</span></div>
+    <p class="std-sub">Scan &amp; Pay · किसी भी UPI app से</p>
+    <canvas id="qr"></canvas>
+    <p class="std-name">Sharma Kirana Store</p><p class="std-vpa" id="vpa">htaylor@ptyes</p>
+    <div class="apps">Paytm · GPay · PhonePe · BHIM</div>
+  </section>
+
+  <section class="card chart">
+    <h2>📈 Galla trend <small>— last 14 days + 7-day forecast (Python least-squares + weekday seasonality)</small></h2>
+    <svg id="cf" viewBox="0 0 640 210" preserveAspectRatio="none"></svg>
+    <div class="legend"><i class="lg a"></i>Actual <i class="lg f"></i>Forecast</div>
+  </section>
+
+  <section class="card alerts">
+    <h2>🚨 Live fraud feed <small>— Python FraudModel</small></h2>
+    <ul id="alerts"><li class="empty">No alerts yet. Hit “Soundbox rush”.</li></ul>
+  </section>
+
+  <section class="card counter">
+    <h2>💰 Counter</h2>
+    <form id="pay" class="row"><input name="c" placeholder="Customer" required><input name="a" type="number" min="1" placeholder="₹" required>
+      <select name="m"><option>UPI</option><option>Cash</option><option>Card</option></select><button class="btn blue">Payment mila</button></form>
+    <p id="payres" class="note"></p>
+    <form id="due" class="row"><input name="c" placeholder="Customer" required><input name="a" type="number" min="1" placeholder="₹" required><input name="n" placeholder="Saamaan (e.g. atta 10kg)"><button class="btn red">Udhaar diya</button></form>
+    <p id="dueres" class="note"></p>
+    <h3>Recent payments</h3>
+    <table><tbody id="pays"></tbody></table>
+  </section>
+
+  <section class="card bahi">
+    <h2 class="hand">📒 Khata Bahi <small>— credit score &amp; limit by Python CreditEngine</small></h2>
+    <table><thead><tr><th>Grahak</th><th>Baaki</th><th>Din</th><th>Score</th><th>Limit</th><th></th></tr></thead><tbody id="dues"></tbody></table>
+  </section>
+
+  <section class="card arch">
+    <h2>🔌 How it's wired <small>— zero REST endpoints</small></h2>
+    <div class="flow"><div class="node">Browser<br><small>Vanilla JS</small></div><i>Graft →</i><div class="node">Ledger<br><small>Node.js · gg :8070</small></div><i>Graft →</i><div class="node">AI engines<br><small>Python · gg :8090</small></div></div>
+    <div class="flow"><div class="node ai">Claude / Cursor<br><small>AI agent</small></div><i>MCP →</i><div class="node">same Ledger methods<br><small>14 tools, auto-generated</small></div></div>
+    <div id="log"></div>
+  </section>
 </main>
+
+<div id="modal" hidden><div class="sheet"><button class="x" id="mx">✕</button><div id="mbody"></div></div></div>
 <script type="module" src="/src/main.js"></script></body></html>

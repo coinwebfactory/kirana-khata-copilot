@@ -1,5 +1,5 @@
 [project]
 name = "khata-risk"
-version = "1.0.0"
+version = "1.1.1"
 description = "Risk & insights engine for Kirana Khata Copilot"
 requires-python = ">=3.10"

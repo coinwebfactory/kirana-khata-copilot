@@ -19,15 +19,22 @@ A payments + credit ("khata / udhaar") book for India's 1.3 crore kirana shops, 
 |---|---|
 | Frontend → backend | `web/src/graft.js` imports `@graft/npm-khata-ledger` and calls `Ledger.recordPayment(...)` like a local function |
 | Backend → backend, **cross-language** | `ledger-node/index.js` (Node) calls `RiskEngine.score_payment(...)` in `risk-python/risk_engine.py` (Python) via `@graft/pypi-khata-risk` |
-| AI & MCP | The ledger Gateway exposes all 9 `Ledger` methods as MCP tools at `http://localhost:8070/mcp` |
+| AI & MCP | The ledger Gateway exposes all 14 `Ledger` methods as MCP tools at `http://localhost:8070/mcp` |
 
-## Features
-- Record UPI / cash / card payments → each is scored 0–100 for fraud by the Python engine (spike vs usual amount, odd hours, bursts) with a human reason.
-- Give goods on khata; payments auto-settle the oldest dues.
-- "Who owes me?" with default risk (LOW/MEDIUM/HIGH) from the Python engine.
-- One-click Hinglish WhatsApp reminder text.
-- Live **Graft call log** on the dashboard showing each method call and its latency.
-- AI copilot: ask Claude "How much did I collect today?", "Which payments look suspicious?", "Draft a reminder for Imran".
+## Features (v1.1)
+**Python AI engines** (`risk-python/risk_engine.py`, 5 classes, all reached only through Grafts)
+- `FraudModel.analyze_payment` — multi-signal fraud score: per-customer z-score, new-payer spike vs shop average, structuring just under ₹10k/₹50k, velocity (payments in 10 min), odd hours, large round amounts.
+- `CreditEngine.credit_profile` — khata credit score 300–900, grade A–D and a **recommended credit limit** from repayment ratio, visits, tenure and overdue age.
+- `Forecaster.forecast_cashflow` — 7-day cash-flow forecast (least-squares trend × weekday seasonality; flagged payments excluded).
+- `KhataNLP.parse_command` — Hinglish/English shop-talk parser ("Ramesh ko 500 ka udhaar diya", "Sunita ne 300 cash diye", "aaj kitna collection hua", "fraud dikhao").
+
+**Node ledger** (`ledger-node/index.js`, 14 methods → 14 MCP tools)
+- Payments auto-settle the oldest dues; khata entries warn when over the recommended limit.
+- `ask(text)` — **Munim-ji copilot**: Python NLP → Node executes → Hinglish reply. Works from the dashboard (type or 🎤 Hindi voice) *and* for any MCP agent.
+- `simulateRush(n)` — Paytm-Soundbox-style payment stream with injected fraud patterns; `alertsSince(id)` feeds the live fraud panel.
+- `collectLink` / `reminderMessage` — UPI collect link + QR (`upi://pay?pa=…`) and a WhatsApp-ready Hinglish reminder.
+
+**Dashboard** — kirana-shop themed: Scan & Pay UPI standee, 14-day "galla" chart + AI forecast, live fraud feed, Khata Bahi notebook with credit scores, voice copilot, and a live Graft call log.
 
 ## Setup (Windows, macOS, Linux)
 Prereqs: Python 3.10+, Node.js 20+, [Graftcode Gateway `gg`](https://github.com/grft-dev/graftcode-gateway/releases), a project key from graftcode.com.
@@ -41,8 +48,8 @@ cp .env.example .env            # put your GC_PROJECT_KEY in .env (never commit 
 
 Install the Grafts — copy the exact `npm install --registry ...` lines from each Gateway's Vision UI (`/GV` → npm):
 ```bash
-cd ledger-node && npm install --registry <from Vision :8091> @graft/pypi-khata-risk@1.0.0
-cd ../web      && npm install && npm install --registry <from Vision :8071> @graft/npm-khata-ledger@1.0.0
+cd ledger-node && npm install --registry <from Vision :8091> @graft/pypi-khata-risk@1.1.1
+cd ../web      && npm install && npm install --registry <from Vision :8071> @graft/npm-khata-ledger@1.1.0
 npm run dev                     # http://localhost:5173 → click "Load demo data"
 ```
 > Start the risk Gateway before the ledger so the Node → Python graft connects. If it's not reachable the ledger falls back to a local rule and labels results `local-fallback` instead of `python-graft`.
@@ -56,9 +63,9 @@ Claude Desktop (stdio only): `{ "mcpServers": { "kirana-khata": { "command": "np
 
 ## Project layout
 ```
-risk-python/   risk_engine.py  — RiskEngine (score_payment, explain_payment, default_risk)
-ledger-node/   index.js        — Ledger (9 static methods), data in data.json
-web/           index.html, src/main.js, src/graft.js (the only integration code: 4 lines)
+risk-python/   risk_engine.py  — RiskEngine, FraudModel, CreditEngine, Forecaster, KhataNLP
+ledger-node/   index.js        — Ledger (14 static methods), data in data.json
+web/           index.html, src/style.css, src/main.js, src/graft.js (the only integration code: 4 lines)
 start.sh       starts a Gateway with the project key from .env
 ```
 

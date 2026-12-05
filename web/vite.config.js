@@ -1,1 +1,1 @@
-export default { build: { target: "esnext" }, optimizeDeps: { esbuildOptions: { target: "esnext" } } };
+export default { base: "./", build: { target: "esnext" }, optimizeDeps: { esbuildOptions: { target: "esnext" } } };
