@@ -21,6 +21,22 @@ A payments + credit ("khata / udhaar") book for India's 1.3 crore kirana shops, 
 | Backend → backend, **cross-language** | `ledger-node/index.js` (Node) calls `RiskEngine.score_payment(...)` in `risk-python/risk_engine.py` (Python) via `@graft/pypi-khata-risk` |
 | AI & MCP | The ledger Gateway exposes all 14 `Ledger` methods as MCP tools at `http://localhost:8070/mcp` |
 
+## Screenshots
+
+**Dashboard + Munim-ji Hinglish copilot + Scan & Pay UPI standee**
+![Dashboard and copilot](docs/screens/1-dashboard-copilot.jpg)
+
+**14-day sales + AI forecast (Python), live fraud feed (Python FraudModel), Khata Bahi with credit scores (Python CreditEngine)**
+![Forecast, fraud feed and khata](docs/screens/2-forecast-fraud-khata.jpg)
+
+**One-click collection: UPI QR for the exact due + WhatsApp reminder**
+![UPI collect and reminder](docs/screens/3-upi-collect-reminder.jpg)
+
+**How it's wired: every UI action is a direct Graftcode method call (live call log with latency), zero REST endpoints**
+![Graftcode wiring and call log](docs/screens/4-graftcode-wiring-call-log.jpg)
+
+> Live demo: https://apps.aind.in/paytm/ (the hosted page talks to the Gateways at `ws://localhost:8070`, so it shows live data on a machine running `./start.sh risk` and `./start.sh ledger`; point it elsewhere with `?gw=wss://host/ws`).
+
 ## Features (v1.1)
 **Python AI engines** (`risk-python/risk_engine.py`, 5 classes, all reached only through Grafts)
 - `FraudModel.analyze_payment` — multi-signal fraud score: per-customer z-score, new-payer spike vs shop average, structuring just under ₹10k/₹50k, velocity (payments in 10 min), odd hours, large round amounts.
